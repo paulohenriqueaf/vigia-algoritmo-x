@@ -1,0 +1,27 @@
+name: vigia
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vigia
+jobs:
+  olhar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparar com o ultimo commit do X
+        env:
+          CLAUDE_FIRE_URL: ${{ secrets.CLAUDE_FIRE_URL }}
+          CLAUDE_FIRE_TOKEN: ${{ secrets.CLAUDE_FIRE_TOKEN }}
+        run: python3 vigia.py
+      - name: Guardar o commit visto
+        run: |
+          git diff --quiet estado.txt && exit 0
+          git config user.name "vigia"
+          git config user.email "vigia@users.noreply.github.com"
+          git commit -m "X atualizou o algoritmo" estado.txt
+          git push
